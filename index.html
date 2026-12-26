@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مطبخ البيت الموصلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:#f6efdc;color:#3b3a1f;line-height:1.8}
+.bg{position:fixed;inset:0;z-index:-1;opacity:.35;background-image:radial-gradient(circle at 25% 25%,#c9a34a 2px,transparent 3px),radial-gradient(circle at 75% 75%,#6b6b2c 2px,transparent 3px);background-size:60px 60px;animation:move 40s linear infinite}
+@keyframes move{to{background-position:240px 240px,-240px -240px}}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.hero h1{font-family:'Aref Ruqaa',serif;font-size:clamp(48px,10vw,96px);color:#6b6b2c;text-shadow:2px 2px 0 #c9a34a}
+.hero h2{font-size:30px;color:#a8802a;margin:10px 0}
+.hero p{max-width:560px;font-size:20px;margin-top:10px}
+.emo{font-size:40px;margin-top:20px}
+.emo span{display:inline-block;animation:float 3s ease-in-out infinite;margin:0 8px}
+.emo span:nth-child(2){animation-delay:.5s}.emo span:nth-child(3){animation-delay:1s}.emo span:nth-child(4){animation-delay:1.5s}
+@keyframes float{50%{transform:translateY(-14px)}}
+.arrow{margin-top:30px;font-size:36px;color:#a8802a;animation:float 2s infinite}
+section{padding:60px 20px;max-width:1100px;margin:auto}
+section h3{font-family:'Aref Ruqaa',serif;font-size:42px;color:#6b6b2c;text-align:center;margin-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.card{background:#fffaf0;border:2px solid #c9a34a;border-radius:16px;overflow:hidden;transition:.3s;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.card:hover{transform:translateY(-8px) scale(1.04)}
+.card img{width:100%;height:170px;object-fit:cover;background:#e8dcb8;display:block}
+.card .in{padding:14px;text-align:center}
+.card h4{font-size:22px}
+.card .desc{font-size:15px;color:#5a5a35;margin:4px 0}
+.price{color:#a8802a;font-weight:700;font-size:20px}
+button{font-family:inherit;background:#6b6b2c;color:#fff;border:0;padding:10px 20px;border-radius:10px;font-size:16px;cursor:pointer;margin-top:8px}
+button:hover{background:#a8802a}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;text-align:center}
+.sq{background:#fffaf0;border:2px solid #c9a34a;border-radius:18px;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:600;transition:.3s;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.sq:hover{transform:translateY(-6px) scale(1.05);background:#f3e3b3}
+.sq .ic{font-size:54px;line-height:1.2}
+.offer{background:linear-gradient(135deg,#fffaf0,#f3e3b3);border:2px dashed #a8802a;border-radius:16px;padding:20px;text-align:center}
+.offer h4{font-size:24px;color:#8a2b2b}
+.contact{text-align:center;font-size:22px}
+.contact a{color:#6b6b2c;font-weight:700;text-decoration:none}
+footer{text-align:center;padding:20px;font-size:14px}
+footer a{color:#6b6b2c;cursor:pointer}
+#admin{display:none;background:#fffaf0;border:2px solid #6b6b2c;border-radius:16px;padding:20px;margin-top:20px;text-align:right}
+#admin input,#admin textarea{font-family:inherit;padding:10px;margin:6px 0;width:100%;border:1px solid #c9a34a;border-radius:8px;font-size:16px}
+#admin h5{margin-top:14px;font-size:18px;color:#6b6b2c}
+.del{background:#8a2b2b;padding:6px 12px;font-size:14px}
+#msg{color:#8a2b2b;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div class="hero">
+<h1>مطبخ البيت الموصلي</h1>
+<h2>أهلاً وسهلاً</h2>
+<p>أهلاً بكم في مطبخ البيت الموصلي، أكل بيتي أصيل بإيدي نساء مختصات.</p>
+<div class="emo"><span>🍲</span><span>🥖</span><span>✨</span><span>💛</span></div>
+<div class="arrow">⬇</div>
+</div>
+
+<section id="menu">
+<h3>الأطباق</h3>
+<div class="grid" id="dishes"></div>
+</section>
+
+<section id="offers">
+<h3>الخصومات والعروض</h3>
+<div class="grid" id="offerList"></div>
+</section>
+
+<section>
+<h3>الخدمات</h3>
+<div class="services">
+<div class="sq"><span class="ic">🚚</span>توصيل</div>
+<div class="sq"><span class="ic">🎉</span>مناسبات</div>
+<div class="sq"><span class="ic">👨‍👩‍👧</span>طلبات عائلية</div>
+<div class="sq"><span class="ic">📞</span>اطلب بالتلفون</div>
+</div>
+</section>
+
+<section class="contact">
+<h3>تواصل معنا</h3>
+<p>📍 النجف</p>
+<p>📞 07722255902</p>
+<p>📞 07822255902</p>
+<p>📷 <a href="https://www.instagram.com/albait_almosulay" target="_blank">تابعنا على الأنستا: albait_almosulay</a></p>
+</section>
+
+<footer>
+<a onclick="toggleLogin()">دخول المالك</a>
+
+<div id="loginBox" style="display:none;max-width:360px;margin:14px auto">
+<input id="em" type="email" placeholder="الإيميل" style="width:100%;padding:10px;margin:4px 0;border:1px solid #c9a34a;border-radius:8px">
+<input id="pw" type="password" placeholder="كلمة السر" style="width:100%;padding:10px;margin:4px 0;border:1px solid #c9a34a;border-radius:8px">
+<button onclick="login()">دخول</button>
+<div id="msg"></div>
+</div>
+
+<div id="admin">
+<h4>لوحة المالك</h4>
+<button class="del" onclick="logout()">خروج</button>
+
+<h5>إضافة طبق</h5>
+<input id="n" placeholder="اسم الطبق">
+<input id="p" placeholder="السعر">
+<textarea id="d" rows="2" placeholder="وصف الطبق"></textarea>
+<input id="i" type="file" accept="image/*">
+<button onclick="addDish()">إضافة طبق</button>
+<div id="list"></div>
+
+<h5>إضافة خصم أو عرض</h5>
+<input id="on" placeholder="عنوان العرض">
+<textarea id="od" rows="2" placeholder="تفاصيل العرض"></textarea>
+<button onclick="addOffer()">إضافة عرض</button>
+<div id="olist"></div>
+</div>
+</footer>
+
+<script>
+const SUPABASE_URL='https://leiziipcthehkglgfltc.supabase.co';
+const SUPABASE_KEY='sb_publishable_lvTT0MMb-li4Ukvt1xOwZA_EAhBCKzW';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let dishes=[],offers=[],isOwner=false;
+
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function load(){
+ const a=await db.from('dishes').select('*').order('created_at');
+ const b=await db.from('offers').select('*').order('created_at');
+ dishes=a.data||[];offers=b.data||[];render();
+}
+function render(){
+ document.getElementById('dishes').innerHTML=dishes.length?dishes.map(d=>`<div class="card">${d.image_url?`<img src="${esc(d.image_url)}" alt="">`:''}<div class="in"><h4>${esc(d.name)}</h4><div class="desc">${esc(d.description)}</div><div class="price">${esc(d.price)}</div><button onclick="order(${d.id})">اطلب الآن</button></div></div>`).join(''):'<p style="text-align:center">قريباً سنضيف الأطباق</p>';
+ document.getElementById('offerList').innerHTML=offers.length?offers.map(o=>`<div class="offer"><h4>${esc(o.title)}</h4><p>${esc(o.details)}</p></div>`).join(''):'<p style="text-align:center">لا توجد عروض حالياً</p>';
+ document.getElementById('list').innerHTML=dishes.map(d=>`<p>${esc(d.name)} - ${esc(d.price)} <button class="del" onclick="delDish(${d.id})">حذف</button></p>`).join('');
+ document.getElementById('olist').innerHTML=offers.map(o=>`<p>${esc(o.title)} <button class="del" onclick="delOffer(${o.id})">حذف</button></p>`).join('');
+}
+function order(id){
+ const d=dishes.find(x=>x.id===id);
+ window.open('https://wa.me/9647722255902?text='+encodeURIComponent('أريد أطلب: '+(d?d.name:'')));
+}
+function toggleLogin(){
+ if(isOwner){document.getElementById('admin').style.display='block';return}
+ const b=document.getElementById('loginBox');b.style.display=b.style.display==='none'?'block':'none';
+}
+async function login(){
+ const {error}=await db.auth.signInWithPassword({email:document.getElementById('em').value,password:document.getElementById('pw').value});
+ if(error){document.getElementById('msg').textContent='الإيميل أو كلمة السر غلط';return}
+ checkAuth();
+}
+async function logout(){await db.auth.signOut();checkAuth()}
+async function checkAuth(){
+ const {data}=await db.auth.getSession();
+ isOwner=!!data.session;
+ document.getElementById('admin').style.display=isOwner?'block':'none';
+ document.getElementById('loginBox').style.display='none';
+}
+async function addDish(){
+ const name=document.getElementById('n').value,price=document.getElementById('p').value,description=document.getElementById('d').value,f=document.getElementById('i').files[0];
+ if(!name)return;
+ let image_url='';
+ if(f){
+  const path=Date.now()+'-'+f.name.replace(/[^a-zA-Z0-9.]/g,'_');
+  const up=await db.storage.from('dishes').upload(path,f);
+  if(!up.error){image_url=db.storage.from('dishes').getPublicUrl(path).data.publicUrl}
+ }
+ const r=await db.from('dishes').insert({name,price,description,image_url});
+ if(r.error){alert('لم يتم الحفظ: '+r.error.message);return}
+ ['n','p','d','i'].forEach(x=>document.getElementById(x).value='');
+ load();
+}
+async function addOffer(){
+ const title=document.getElementById('on').value,details=document.getElementById('od').value;
+ if(!title)return;
+ const r=await db.from('offers').insert({title,details});
+ if(r.error){alert('لم يتم الحفظ: '+r.error.message);return}
+ document.getElementById('on').value='';document.getElementById('od').value='';
+ load();
+}
+async function delDish(id){await db.from('dishes').delete().eq('id',id);load()}
+async function delOffer(id){await db.from('offers').delete().eq('id',id);load()}
+
+checkAuth();load();
+</script>
+</body>
+</html>
